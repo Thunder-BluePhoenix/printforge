@@ -1,0 +1,32 @@
+{% extends "base_print.html" %}
+{% block content %}
+<div style="max-width:680px; margin:0 auto;">
+
+  {# Title #}
+  <h1 style="font-size:17pt; font-weight:400; color:var(--color-heading); margin-bottom:6px; border-bottom:1px solid var(--color-border); padding-bottom:10px;">
+    {{ doc.title | default('Document') }}
+  </h1>
+  {% if doc.subtitle %}
+  <p style="font-size:10pt; color:var(--color-muted); margin-bottom:20px;">{{ doc.subtitle }}</p>
+  {% endif %}
+
+  {% for section in doc.sections | default([]) %}
+  <div style="margin-bottom:18px;">
+    {% if section.heading %}
+    <h2 style="font-size:12pt; font-weight:600; color:var(--color-text); margin-bottom:6px;">{{ section.heading }}</h2>
+    {% endif %}
+    {% if section.type == 'text' %}
+      <p style="line-height:1.8; color:#444;">{{ section.content | safe }}</p>
+    {% elif section.type == 'table' %}
+      <table>
+        {% if section.columns %}<thead><tr>{% for c in section.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>{% endif %}
+        <tbody>{% for row in section.rows | default([]) %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      </table>
+    {% elif section.type == 'html' %}
+      {{ section.content | safe }}
+    {% endif %}
+  </div>
+  {% endfor %}
+
+</div>
+{% endblock %}

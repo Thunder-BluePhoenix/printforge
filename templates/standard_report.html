@@ -1,0 +1,149 @@
+{% extends "base_print.html" %}
+
+{# ── Mermaid.js — only loaded when diagram sections are present ── #}
+{% block extra_head %}
+{% if has_diagram %}
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+</script>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+
+{# ── Title ── #}
+<div style="margin-bottom:20px;">
+  <h1 style="font-size:18pt; font-weight:700; color:var(--color-heading); margin-bottom:4px;">
+    {{ doc.title | default('Report') }}
+  </h1>
+  {% if doc.subtitle %}
+  <p style="font-size:11pt; color:var(--color-muted);">{{ doc.subtitle }}</p>
+  {% endif %}
+</div>
+
+{# ── Meta fields (author, date, etc) ── #}
+{% if doc.meta %}
+<div class="field-grid" style="margin-bottom:20px; padding-bottom:16px; border-bottom:1.5px solid var(--color-border);">
+  {% for key, val in doc.meta.items() %}
+  <div class="field-row">
+    <span class="field-label">{{ key | replace('_',' ') | title }}</span>
+    <span class="field-value {% if not val %}field-value--empty{% endif %}">
+      {{ val if val else '—' }}
+    </span>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{# ── Sections ── #}
+{% for section in doc.sections | default([]) %}
+<div class="section-break no-break {% if settings.line_breaks %}has-lines{% endif %}">
+
+  {% if settings.show_section_headings and section.heading %}
+  <div class="section-break__label">{{ section.heading }}</div>
+  {% endif %}
+
+  {# ── Text ── #}
+  {% if section.type == 'text' %}
+    <div style="text-align:justify; line-height:1.75; {{ section.style.css | default('') }}">
+      {{ section.content | safe }}
+    </div>
+
+  {# ── Table ── #}
+  {% elif section.type == 'table' %}
+    <table style="{{ section.style.css | default('') }}">
+      {% if section.columns %}
+      <thead><tr>
+        {% for col in section.columns %}
+        <th>{{ col }}</th>
+        {% endfor %}
+      </tr></thead>
+      {% endif %}
+      <tbody>
+        {% for row in section.rows | default([]) %}
+        <tr>
+          {% for cell in row %}
+          <td>{{ cell }}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+      {% if section.footer %}
+      <tfoot><tr>
+        {% for cell in section.footer %}
+        <td>{{ cell }}</td>
+        {% endfor %}
+      </tr></tfoot>
+      {% endif %}
+    </table>
+
+  {# ── Fields ── #}
+  {% elif section.type == 'fields' %}
+    <div class="field-grid {% if section.single_col %}field-grid--single{% endif %}" style="{{ section.style.css | default('') }}">
+      {% for f in section.fields %}
+      <div class="field-row">
+        <span class="field-label">{{ f.label }}</span>
+        <span class="field-value {% if not f.value %}field-value--empty{% endif %}">
+          {{ f.value if f.value else '—' }}
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+
+  {# ── Code ── #}
+  {% elif section.type == 'code' %}
+    <pre><code>{{ section.content }}</code></pre>
+
+  {# ── Raw HTML ── #}
+  {% elif section.type == 'html' %}
+    {{ section.content | safe }}
+
+  {# ── Image ── #}
+  {% elif section.type == 'image' %}
+    <div style="text-align:{{ section.align | default('center') }}; margin:10px 0;">
+      <img
+        src="{{ section.src }}"
+        style="max-width:{{ section.width | default('100%') }}; height:auto; display:inline-block;"
+        alt="{{ section.caption | default('') }}"
+      />
+      {% if section.caption %}
+      <div style="font-size:8.5pt; color:var(--color-muted); margin-top:4px; text-align:center;">
+        {{ section.caption }}
+      </div>
+      {% endif %}
+    </div>
+
+  {# ── Diagram (Mermaid) ── #}
+  {% elif section.type == 'diagram' %}
+    <div style="text-align:center; margin:10px 0;">
+      <pre class="mermaid">{{ section.content }}</pre>
+      {% if section.caption %}
+      <div style="font-size:8.5pt; color:var(--color-muted); margin-top:6px;">
+        {{ section.caption }}
+      </div>
+      {% endif %}
+    </div>
+
+  {# ── Page break ── #}
+  {% elif section.type == 'pagebreak' %}
+    <div class="page-break"></div>
+
+  {% endif %}
+</div>
+{% endfor %}
+
+{# ── Signature area ── #}
+{% if doc.signature %}
+<div style="margin-top:40px; display:flex; gap:60px;">
+  {% for sig in doc.signature %}
+  <div style="text-align:center; min-width:120px;">
+    <div style="border-top:1.5px solid #333; padding-top:6px; font-size:9pt; color:var(--color-muted);">
+      {{ sig }}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,68 @@
+[
+  {
+    "name": "Standard Report",
+    "template_name": "standard_report.html",
+    "html": "",
+    "settings": {
+      "font": "Inter",
+      "font_size": 13,
+      "margin_top": 15,
+      "margin_bottom": 15,
+      "margin_left": 15,
+      "margin_right": 15,
+      "page_number": "Bottom Center",
+      "show_section_headings": true,
+      "align_labels_right": false,
+      "line_breaks": true,
+      "absolute_value": false,
+      "letter_head": "",
+      "custom_css": "",
+      "page_size": "A4",
+      "orientation": "portrait"
+    }
+  },
+  {
+    "name": "Minimal Clean",
+    "template_name": "minimal.html",
+    "html": "",
+    "settings": {
+      "font": "Georgia",
+      "font_size": 12,
+      "margin_top": 20,
+      "margin_bottom": 20,
+      "margin_left": 25,
+      "margin_right": 25,
+      "page_number": "Hide",
+      "show_section_headings": false,
+      "align_labels_right": false,
+      "line_breaks": true,
+      "absolute_value": false,
+      "letter_head": "",
+      "custom_css": "",
+      "page_size": "A4",
+      "orientation": "portrait"
+    }
+  },
+  {
+    "name": "Academic Paper",
+    "template_name": "academic.html",
+    "html": "",
+    "settings": {
+      "font": "Times New Roman",
+      "font_size": 12,
+      "margin_top": 25,
+      "margin_bottom": 25,
+      "margin_left": 30,
+      "margin_right": 25,
+      "page_number": "Bottom Center",
+      "show_section_headings": true,
+      "align_labels_right": false,
+      "line_breaks": true,
+      "absolute_value": false,
+      "letter_head": "",
+      "custom_css": "",
+      "page_size": "A4",
+      "orientation": "portrait"
+    }
+  }
+]
